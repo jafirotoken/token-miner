@@ -15,7 +15,6 @@ Usage:
 
 import sys
 import os
-import winreg
 
 APP_NAME = "My-Miner"
 RUN_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -33,6 +32,11 @@ def get_launch_command():
 
 
 def install():
+    if os.name != "nt":
+        raise RuntimeError("Windows only")
+
+    import winreg
+
     command = get_launch_command()
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_SET_VALUE) as key:
         winreg.SetValueEx(key, APP_NAME, 0, winreg.REG_SZ, command)
@@ -40,6 +44,11 @@ def install():
 
 
 def remove():
+    if os.name != "nt":
+        raise RuntimeError("Windows only")
+
+    import winreg
+
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_SET_VALUE) as key:
             winreg.DeleteValue(key, APP_NAME)
@@ -49,6 +58,11 @@ def remove():
 
 
 def status():
+    if os.name != "nt":
+        raise RuntimeError("Windows only")
+
+    import winreg
+
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_QUERY_VALUE) as key:
             value, _ = winreg.QueryValueEx(key, APP_NAME)
@@ -82,7 +96,6 @@ def main():
     import subprocess
     import urllib.request
     import zipfile
-    import threading
     import time
     import logging
 
@@ -229,7 +242,7 @@ def main():
             process.terminate()
             process.wait(timeout=10)
 
-    if __name__ == "__main1__":
+    if __name__ == "__main__":
         try:
             main1()
         except Exception:
